@@ -20,10 +20,13 @@ jobs:
           gradle-version: "8.7"
       - name: Compilation
         env:
+          KS_B64: ${{ secrets.KS_B64 }}
+          KS_PASS: ${{ secrets.KS_PASS }}
           VERSION_CODE: ${{ github.run_number }}
           VERSION_NAME: "1.${{ github.run_number }}"
         run: |
-          export KS_PASS="$(cat android/keystore.pass)"
+          if [ -z "$KS_B64" ]; then echo "Secrets KS_B64 / KS_PASS manquants"; exit 1; fi
+          echo "$KS_B64" | base64 -d > android/app/release.jks
           gradle -p android assembleRelease --no-daemon
       - run: cp android/app/build/outputs/apk/release/app-release.apk GlowQuest.apk
       - uses: softprops/action-gh-release@v2
